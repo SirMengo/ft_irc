@@ -1,0 +1,50 @@
+
+
+How to test:
+
+Server terminal starts:
+./ircserv 6667 pass 
+
+
+Client terminal conects:
+
+nc -C 127.0.0.1 6667
+
+//to install nc (sudo pacman -S openbsd-netcat) //
+
+
+
+/* 
+struct pollfd is a POSIX structure defined in <poll.h> that describes one
+ file descriptor to monitor in a poll() call.
+ It's the basic building block of I/O multiplexing via poll(). ⁠
+
+//#include <poll.h> //struct pollfd
+
+struct pollfd 
+{
+    int   fd;          file descriptor to watch 
+    short events;      input: bitmask of events you're interested in 
+    short revents;     output: bitmask of events that actually occurred 
+};   
+
+*/
+
+/*
+poll(&_pollFds[0], _pollFds.size(), -1);
+
+
+- &_pollFds[0]: address of the first element in your array.
+- _pollFds.size(): number of sockets being monitored.
+- -1: wait indefinitely until at least one socket is ready.
+
+
+Return value:
+
+>0 — number of pollfd entries with non-zero revents (i.e. events fired)
+0 — timeout expired, nothing ready
+-1 — error (check errno, typically EINTR if a signal interrupted the wait) ⁠
+
+*/
+
+
