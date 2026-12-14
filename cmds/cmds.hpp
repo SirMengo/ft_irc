@@ -6,7 +6,7 @@
 /*   By: msimoes <msimoes@student.42lisboa.com>     +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2026/11/23 12:00:41 by msimoes           #+#    #+#             */
-/*   Updated: 2026/11/30 13:57:59 by msimoes          ###   ########.fr       */
+/*   Updated: 2026/12/14 15:30:57 by msimoes          ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,9 @@
 
 # include <iostream>
 # include <string>
+# include "../client/client.hpp"
 
  int	separate_cmds(std::string &cmd, std::string &s1, std::string &s2);
+ int	pass(std::string pass, Client &client);
 
 #endif
