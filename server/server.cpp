@@ -136,9 +136,32 @@ void Server::acceptClient()
 
 }
 
+//------Remove CLient----
+
+void Server::removeClient(int clientFd)
+{
+	//find the client socket in poll array
+	for (size_t i = 0; i < _pollFds.size(); i++)
+	{
+		if (_pollFds[i].fd == clientFd)
+		{
+			//remove socket from poll
+			_pollFds.erase(_pollFds.begin() + i);
+
+			//close client socket
+			close(clientFd);
+
+			//TODO ->remove corresponding Client object
+			// _clients.erase(...);
+
+			return;
+		}
+	}
+}
+
 //------ handleClientData 
 
-void Server::handleClientData(int clientFd)
+bool Server::handleClientData(int clientFd)
 {
 	char buffer[1000]; 
 
@@ -148,22 +171,32 @@ void Server::handleClientData(int clientFd)
 	if (bytes_received == -1)
 	{
 		//receiving failed
-		//handle the socket error
-		return;
+		std::cerr << "Error: recv() failed for client "<< clientFd << std::endl;
+		removeClient(clientFd);
+		return (true);
 	}
 	if (bytes_received == 0)
 	{
 		//client disconnected
-		//need to remove client from poll and close its socket
-		return;
+		//remove client from poll and close its socket
+		removeClient(clientFd);
+		return (true);
 	}
 
 	//convert received bytes into a string
 	std::string received(buffer, bytes_received);
 
+	// Temporary test: print received data
+    std::cout << "Client " << clientFd << " sent: " << received << std::endl;
+	/* std::cout << "Client " << clientFd
+          << " received " << bytes_received
+          << " bytes: [" << received << "]" << std::endl; */
+	
+	
 	//append received data to this client's input buffer
 	//then extract and process complete IRC commands
 	
+	return (false);
 }
 
 void Server::runServer()
@@ -180,6 +213,10 @@ void Server::runServer()
 	// 2. Main server loop
 	while (true)
 	{
+		for (size_t i = 0; i < _pollFds.size(); i++)
+		{//clear the previous event flags
+    		_pollFds[i].revents = 0;
+		}
 		// 3. poll()
 		int result = poll(&_pollFds[0], _pollFds.size(), -1);
 
@@ -189,7 +226,9 @@ void Server::runServer()
 		}
 
 		// 4. Check if listening socket has incoming connections
-		for (size_t i = 0; i < _pollFds.size(); i++)
+		size_t i = 0;
+
+		while (i < _pollFds.size())
 		{
 			// poll() detected that this socket ready for reading. 
 			//For listening socket, means a connection is waiting to be accepted.
@@ -201,9 +240,15 @@ void Server::runServer()
 				}
 				else
 				{// a existing client has sent data
-					handleClientData(_pollFds[i].fd);
+					int clientFd = _pollFds[i].fd;
+
+					if (handleClientData(clientFd))
+					{//ret true=error/client disconected, so we skip and no increment
+						continue;
+					}
 				}
 			}
+			i++;
 		}
 
 		// 6. Handle outgoing messages

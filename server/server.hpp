@@ -25,7 +25,8 @@ class Server
 		//(class channels)
 
 		void acceptClient();
-		void handleClientData(int clientFd);
+		bool handleClientData(int clientFd);
+		void removeClient(int clientFd);
 
 	public:
 		// Orthodox Canonical Form
