@@ -12,6 +12,7 @@
 #include <netdb.h>      //NI_MAXHOST, NI_MAXSERV
 #include <arpa/inet.h>  //inet_pton
 #include <fcntl.h>		//fcntl
+#include "../client/client.hpp"
 
 class Server
 {
@@ -21,9 +22,9 @@ class Server
 		std::string _password;
 
 		std::vector<struct pollfd> _pollFds;
-		//std::vector<Client> _clients;
+		std::vector<Client> _clients;
 		//(class channels)
-
+		//client_msgerror(id_error, Client_ref, error_txt);
 		void acceptClient();
 		bool handleClientData(int clientFd);
 		void removeClient(int clientFd);

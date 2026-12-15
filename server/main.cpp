@@ -22,9 +22,7 @@ int main(int argc, char** argv)
 
 	try
 	{
-		
 		Server server(atoi(argv[1]), argv[2]);
-
 
 		server.initSocket();
 		server.bindSocket();
@@ -37,8 +35,6 @@ int main(int argc, char** argv)
 		return (1);
 	}
 	//---------------------------------------------
-
-	
 
 	//delete server;
 	return (0);
