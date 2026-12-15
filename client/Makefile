@@ -8,22 +8,29 @@ OBJ = $(SRC:.cpp=.o)
 
 all: $(NAME)
 
-$(NAME): $(OBJ)
-    $(CPP) $(CPPFLAGS) $(OBJ) -o $(NAME)
-    @echo "Compiled $(NAME)"
+$(EXEC): $(OBJ)
+		@echo "$(BG_BLUE)$(BLACK)[CREATE] MEGAAAAAphone *-* $(EXEC)$(RESET)"
+		@$(CC) $(CFLAGS) $(OBJ) -o $(EXEC)
 
-%.o: %.cpp
-    $(CPP) $(CPPFLAGS) -c $< -o $@
+$(OBJ_DIR)/%.o: %.cpp
+		@mkdir -p $(OBJ_DIR)
+		@$(CC) $(CFLAGS) -c $< -o $@
 
 clean:
-    rm -f $(OBJ)
+		@rm -rf $(OBJ_DIR)
 
 fclean: clean
-    rm -f $(NAME)
-    @echo "!!!Cleaned!!!"
+		@echo " 🗑️  Andou, andou e no lixo parouu!"
+		@rm -f $(EXEC)
 
-re:
-    $(MAKE) fclean
-    $(MAKE) all
+git:
+	@git add .
+	@git commit -m "$(m)"
+	@git push
+
+norma:
+		@norminette .
+
+re: fclean all
 
 .PHONY: all clean fclean re
