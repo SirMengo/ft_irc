@@ -1,45 +1,29 @@
-#cores
-BG_BLUE = \033[44m
-WHITE = \033[97m
-BLACK = \033[30m
-CINZA = \033[47m\033[30m
-BLUE = \033[34m
-RESET = \033[0m
+NAME = client
 
-#flags
-CC = c++
-CFLAGS = -Wall -Werror -Wextra -I. -Iincludes
-EXEC = megaphone
-OBJ_DIR = Obj
+CPP = c++
+CPPFLAGS = -Wall -Wextra -Werror -std=c++98
 
-SRC = algo.cpp
-OBJ = $(addprefix $(OBJ_DIR)/, $(SRC:.cpp=.o))
+SRC = client.cpp
+OBJ = $(SRC:.cpp=.o)
 
-all: $(EXEC)
+all: $(NAME)
 
-$(EXEC): $(OBJ)
-		@echo "$(BG_BLUE)$(BLACK)[CREATE] MEGAAAAAphone *-* $(EXEC)$(RESET)"
-		@$(CC) $(CFLAGS) $(OBJ) -o $(EXEC)
+$(NAME): $(OBJ)
+    $(CPP) $(CPPFLAGS) $(OBJ) -o $(NAME)
+    @echo "Compiled $(NAME)"
 
-$(OBJ_DIR)/%.o: %.cpp
-		@mkdir -p $(OBJ_DIR)
-		@$(CC) $(CFLAGS) -c $< -o $@
+%.o: %.cpp
+    $(CPP) $(CPPFLAGS) -c $< -o $@
 
 clean:
-		@rm -rf $(OBJ_DIR)
+    rm -f $(OBJ)
 
 fclean: clean
-		@echo " 🗑️  Andou, andou e no lixo parouu!"
-		@rm -f $(EXEC)
+    rm -f $(NAME)
+    @echo "!!!Cleaned!!!"
 
-git:
-	@git add .
-	@git commit -m "$(m)"
-	@git push
+re:
+    $(MAKE) fclean
+    $(MAKE) all
 
-norma:
-		@norminette .
-
-re: fclean all
-
-.PHONY: re fclean clean all git
+.PHONY: all clean fclean re

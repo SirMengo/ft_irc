@@ -1,17 +1,17 @@
 NAME		= irc
 
- CPP			= c++
- CPPFLAGS	= -Wall -Wextra -Werror -std=c++98
+CPP			= c++
+CPPFLAGS	= -Wall -Wextra -Werror -std=c++98
 
 CLIENT_DIR	= client
 SERVER_DIR	= server
-CLIENT_LIB	= $(CLIENT_DIR)/ megaphone.a
+CLIENT_LIB	= $(CLIENT_DIR)/client.a
 SERVER_LIB	= $(SERVER_DIR)/libserver.a
 
 all: $(NAME)
 
 # Relinks only if one of the libraries was actually rebuilt (newer than $(NAME)).
-# Link order matters: libserver uses Client, so  megaphone comes after it.
+# Link order matters: libserver uses Client, so client comes after it.
 $(NAME): $(SERVER_LIB) $(CLIENT_LIB)
 	$( CPP) $( CPPFLAGS) $(SERVER_LIB) $(CLIENT_LIB) -o $(NAME)
 	@echo "Compiled $(NAME)"

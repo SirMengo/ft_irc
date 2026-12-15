@@ -22,7 +22,7 @@ class Server
 		std::string _password;
 
 		std::vector<struct pollfd> _pollFds;
-		std::vector<Client> _clients;
+		//std::vector<Client> _clients;
 		//(class channels)
 		//client_msgerror(id_error, Client_ref, error_txt);
 		void acceptClient();
