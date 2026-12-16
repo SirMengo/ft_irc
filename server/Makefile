@@ -1,9 +1,9 @@
-NAME =  ircserv
+NAME =  ../ircserv
 
 CPP = c++
 CPPFLAGS = -Wall -Wextra -Werror -std=c++98
 
-SRC = main.cpp server.cpp 
+SRC = main.cpp server.cpp ../client/client.cpp
 OBJ = $(SRC:.cpp=.o)
 
 all: $(NAME)

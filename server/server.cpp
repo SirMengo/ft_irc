@@ -109,31 +109,33 @@ void Server::listenSocket()
 
 void Server::acceptClient()
 {
-	sockaddr_in	client;
-	socklen_t	client_size = sizeof(client);
+	sockaddr_in	client_addr;
+	socklen_t	addr_size = sizeof(client_addr);
 
-	int client_socket = accept(_serverFd, //server socket
-								(sockaddr*)&client, 
-								&client_size);
-
+	int client_socket = accept(_serverFd, (sockaddr*)&client_addr, &addr_size);
 	if (client_socket == -1)
 	{
-		throw std::runtime_error("Can't accept incoming connection");
+		std::cerr << "Warning: can't accept incoming connection" << std::endl;
+		return ;
 	}
 	if (fcntl(client_socket, F_SETFL, O_NONBLOCK) == -1)
 	{
+		std::cerr << "Warning: can't set non-blocking client fd" << std::endl;
 		close(client_socket);
-		throw std::runtime_error("Can't set non-blocking client fd!!!");
+		return ;
 	}
+
+	Client c(client_socket);
+	c.setHostname(inet_ntoa(client_addr.sin_addr));
+	_clients.insert(std::make_pair(client_socket, c));
 
 	struct pollfd pfd;
 	pfd.fd = client_socket;
 	pfd.events = POLLIN;
 	pfd.revents = 0;
+	_pollFds.push_back(pfd);
 
 	std::cout << "client connected, fd " << client_socket << std::endl;
-	_pollFds.push_back(pfd); //add client socket to array
-
 }
 
 //------Remove CLient----
@@ -150,6 +152,7 @@ void Server::removeClient(int clientFd)
 
 			//close client socket
 			close(clientFd);
+			_clients.erase(clientFd);
 
 			//TODO ->remove corresponding Client object
 			// _clients.erase(...);
@@ -161,43 +164,83 @@ void Server::removeClient(int clientFd)
 
 //------ handleClientData 
 
+//Client function
+/* 
+bool Client::extractLine(std::string& line)
+{
+    size_t pos = _inputBuffer.find('\n');
+    if (pos == std::string::npos) return false;          // no full line yet
+    line = _inputBuffer.substr(0, pos);
+    if (!line.empty() && line[line.size()-1] == '\r') line.erase(line.size()-1);
+    _inputBuffer.erase(0, pos + 1);                      // keep the remainder
+    return true;
+}
+*/
+
+
+void Server::handleLine(Client& client, const std::string& line)
+{
+	std::cout << "Client " << client.getFd() << " sent: [" << line << "]" << std::endl;
+}
+
+
+/* 
+The job isn't only "detect problems, else print". It does four things:
+
+Read bytes with recv().
+If it returns <= 0, the client is gone, so remove it.
+Otherwise append to that client's _inputBuffer.
+Pull out every complete line and hand each one to handleLine().
+*/
 bool Server::handleClientData(int clientFd)
 {
-	char buffer[1000]; 
+	char buffer[1024]; 
 
 	//basically sees if there are bytes returned from fd
 	int bytes_received = recv(clientFd, buffer, sizeof(buffer), 0);
 
-	if (bytes_received == -1)
+	// 0 = Client disconected, <0 = receiving failed
+	if (bytes_received <= 0) 
 	{
-		//receiving failed
-		std::cerr << "Error: recv() failed for client "<< clientFd << std::endl;
-		removeClient(clientFd);
-		return (true);
-	}
-	if (bytes_received == 0)
-	{
-		//client disconnected
-		//remove client from poll and close its socket
+		if (bytes_received == 0)
+			std::cout << "Client " << clientFd << " disconnected" << std::endl;
+		else
+			std::cerr << "Error: recv() failed for client " << clientFd << std::endl;
 		removeClient(clientFd);
 		return (true);
 	}
 
-	//convert received bytes into a string
-	std::string received(buffer, bytes_received);
+	Client& client = _clients[clientFd];
+	client.appendToInput(std::string(buffer, bytes_received));
 
-	// Temporary test: print received data
-    std::cout << "Client " << clientFd << " sent: " << received << std::endl;
-	/* std::cout << "Client " << clientFd
-          << " received " << bytes_received
-          << " bytes: [" << received << "]" << std::endl; */
-	
-	
-	//append received data to this client's input buffer
-	//then extract and process complete IRC commands
+	std::string line;
+	while (client.extractLine(line))
+	{    // "while": one recv can hold several lines
+		handleLine(client, line);   
+	}
+
+	if (client.inputSize() > 8192) 
+	{// a "line" that never ends
+		removeClient(clientFd);
+		return true;
+	}  // endless line
 	
 	return (false);
 }
+
+
+
+	//convert received bytes into a string
+	//std::string received(buffer, bytes_received);
+
+	// Temporary test: print received data
+	//std::cout << "Client " << clientFd << " sent: " << received << std::endl;
+	/* std::cout << "Client " << clientFd
+		  << " received " << bytes_received
+		  << " bytes: [" << received << "]" << std::endl; */
+	
+	//append received data to this client's input buffer
+	//then extract and process complete IRC commands
 
 void Server::runServer()
 {
@@ -215,7 +258,7 @@ void Server::runServer()
 	{
 		for (size_t i = 0; i < _pollFds.size(); i++)
 		{//clear the previous event flags
-    		_pollFds[i].revents = 0;
+			_pollFds[i].revents = 0;
 		}
 		// 3. poll()
 		int result = poll(&_pollFds[0], _pollFds.size(), -1);

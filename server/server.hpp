@@ -13,21 +13,24 @@
 #include <arpa/inet.h>  //inet_pton
 #include <fcntl.h>		//fcntl
 #include "../client/client.hpp"
+#include <map>
 
 class Server
 {
 	private:
-		int _serverFd;
-		int _port;
+		int	_serverFd;
+		int	_port;
 		std::string _password;
 
 		std::vector<struct pollfd> _pollFds;
+		std::map<int, Client> _clients; // int key → Client value, sorted by key
 		//std::vector<Client> _clients;
 		//(class channels)
 		//client_msgerror(id_error, Client_ref, error_txt);
-		void acceptClient();
-		bool handleClientData(int clientFd);
-		void removeClient(int clientFd);
+		void	acceptClient();
+		bool	handleClientData(int clientFd);
+		void	removeClient(int clientFd);
+		void	handleLine(Client& client, const std::string& line);
 
 	public:
 		// Orthodox Canonical Form
