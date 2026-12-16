@@ -41,6 +41,9 @@ class Client
 		void	clearBuffer();
 		void    appendToInput(const std::string& data);
 
+		bool    extract_full_line(std::string& line);//ret true if complete line, false if not
+		size_t    inputSize() const;        // bytes waiting in _inputBuffer/_inputBuffer.size
+
 	private:
 		int				_fd;
 		std::string		_realname;

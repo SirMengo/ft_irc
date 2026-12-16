@@ -118,3 +118,23 @@ void	Client::appendToInput(const std::string& data)
 {
 	_inputBuffer += data;
 }
+
+bool Client::extract_full_line(std::string& line)
+{
+	size_t pos = _inputBuffer.find('\n');//search for the line ending
+	if (pos == std::string::npos)
+		return (false);//no full line yet, keep waiting
+
+	line = _inputBuffer.substr(0, pos);          // everything before '\n'
+    /* if (!line.empty() && line[line.size() - 1] == '\r')
+    {
+        line.erase(line.size() - 1);             // strip the '\r' of "\r\n"
+    } */
+	_inputBuffer.erase(0, pos + 1);              // remove the line AND the '\n'
+	return (true);
+}
+
+size_t Client::inputSize() const
+{
+	return (_inputBuffer.size());
+}
