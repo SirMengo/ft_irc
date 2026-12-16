@@ -180,7 +180,15 @@ bool Client::extractLine(std::string& line)
 
 void Server::handleLine(Client& client, const std::string& line)
 {
-	std::cout << "Client " << client.getFd() << " sent: [" << line << "]" << std::endl;
+	std::string shown;
+	for (size_t i = 0; i < line.size(); i++)
+	{
+		if (line[i] == '\r')
+			shown += "\\r";
+		else
+			shown += line[i];
+	}
+	std::cout << "Client " << client.getFd() << " sent: [" << shown << "]" << std::endl;
 }
 
 
@@ -214,7 +222,7 @@ bool Server::handleClientData(int clientFd)
 	client.appendToInput(std::string(buffer, bytes_received));
 
 	std::string line;
-	while (client.extractLine(line))
+	while (client.extract_full_line(line))
 	{    // "while": one recv can hold several lines
 		handleLine(client, line);   
 	}
